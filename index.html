@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>沖繩行</title>
+<style>
+/* VOICE everyday travel, a shared trip booklet
+   IDEA a travel booklet: a strip of five day tabs, then each day as a page with hanging times
+   PICTURE the five-day strip with temperature bars on one scale and the hotel for each night
+   COLOUR white ground, Okinawa sea teal header field, hibiscus red accent, sand day cards
+   TYPE system CJK sans, heavy headings, tabular times
+   LAYOUT laptop: teal header band with title, flights and edit controls; day strip; each day as date column + list; notes two columns; phone: all stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1619);--ink:light-dark(#10292f,#e5eff0);--mute:light-dark(#5b7177,#98adb2);--sea:light-dark(#0b7a86,#45bcc6);--band:light-dark(#0b6f7a,#0e3a40);--coral:light-dark(#d93c26,#ff6a4d);--sand:light-dark(#f6f0e5,#13252a);--gold:light-dark(#b07a0c,#e7b04a);--line:light-dark(#e2e8e9,#22363b);--field:light-dark(#ffffff,#0f2125)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem);padding-bottom:1.6rem}
+.top h1{font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.top .sub{margin:6px 0 0;font-size:17px;opacity:.92}
+.flights{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0 0;font-size:15px}
+.flights b{font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px}
+.btn{font:inherit;font-size:15px;font-weight:700;border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+.btn:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.btn:focus-visible,.mini:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn.on{background:#fff;color:var(--band);border-color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.status{font-size:14px;opacity:.9}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding-block:22px 6px}
+.dcard{display:flex;flex-direction:column;gap:2px;background:var(--sand);border-radius:12px;padding:12px 12px 10px;text-decoration:none}
+.dcard:hover{outline:2px solid var(--sea)}
+.dd{font-size:22px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.dd small{font-size:14px;font-weight:600;color:var(--mute);margin-left:4px}
+.dt{font-weight:700;font-size:14px;line-height:1.35}
+.tbar{position:relative;height:6px;border-radius:3px;background:var(--line);margin:8px 0 4px}
+.tbar i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--sea),var(--coral))}
+.tt{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dh{font-size:13px;color:var(--mute);display:flex;gap:4px;align-items:center}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding:4px 2px 0}
+.day{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;padding-block:30px;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+.dhead{position:sticky;top:12px;align-self:start}
+.ddate{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ddate small{font-size:18px;color:var(--mute);margin-left:6px;letter-spacing:0}
+.dhead h2{font-size:22px;line-height:1.3;margin:10px 0 6px}
+.wx{margin:0;font-size:15px;color:var(--mute)}
+.wx b{color:var(--ink);font-variant-numeric:tabular-nums}
+.hotel{margin:12px 0 0;display:flex;gap:8px;align-items:flex-start;font-size:15px;background:var(--sand);border-radius:10px;padding:10px 12px}
+.hotel svg{flex:none;margin-top:3px;color:var(--sea)}
+.hotel span{display:block;font-size:13px;color:var(--mute)}
+.items{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:4.6em 14px minmax(0,1fr) auto;column-gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.it:first-child{border-top:0}
+.t{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px;padding-top:1px}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--c)}
+.k-spot{--c:var(--sea)}.k-food{--c:var(--coral)}.k-stay{--c:var(--ink)}.k-move{--c:var(--mute)}.k-shop{--c:var(--gold)}
+.nm{font-weight:700;font-size:17px;line-height:1.4}
+a.nm{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--sea) 55%,transparent);text-underline-offset:3px;text-decoration-thickness:2px}
+a.nm:hover{color:var(--sea)}
+.pin{display:inline-block;vertical-align:-2px;margin-left:4px;color:var(--sea)}
+.nt{margin:2px 0 0;color:var(--mute);font-size:15px}
+.ctl{display:flex;gap:4px;align-items:flex-start}
+.mini{font:inherit;font-size:14px;font-weight:700;min-width:36px;min-height:36px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:8px;cursor:pointer;padding:0 8px}
+.mini:hover{border-color:var(--sea)}
+.mini.del{color:var(--coral)}
+.add{margin-top:10px;font:inherit;font-size:15px;font-weight:700;color:var(--sea);background:none;border:1.5px dashed var(--sea);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;width:100%}
+.f{display:grid;grid-template-columns:7em 8em minmax(0,1fr);gap:10px;background:var(--sand);border-radius:12px;padding:14px;margin:8px 0}
+.f label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
+.f .w{grid-column:1/-1}
+.f input,.f select,.f textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.f textarea{min-height:64px;resize:vertical}
+.fb{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.fb .save{background:var(--sea);border-color:var(--sea);color:#fff}
+.fb .btn{color:var(--ink)}
+.fb .save{color:#fff}
+.fb .del{color:var(--coral);margin-left:auto}
+.sec{padding-block:36px;border-bottom:1px solid var(--line)}
+.sec h2{font-size:28px;letter-spacing:-.01em;margin:0 0 4px}
+.sec .lead{margin:0 0 18px;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.two h3,.grp h3{font-size:18px;margin:0 0 8px}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
+.chk li:first-child{border-top:0}
+.chk label{display:flex;gap:10px;align-items:flex-start;flex:1;cursor:pointer}
+.chk input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--sea);flex:none}
+.chk .done span{text-decoration:line-through;color:var(--mute)}
+.count{font-size:15px;font-weight:700;color:var(--sea);margin-left:8px;white-space:nowrap}
+.packs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--sand);border-radius:12px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:4px}
+.card .nm{font-size:16px}
+.card p{margin:0;font-size:15px;color:var(--mute);flex:1}
+.card label{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;color:var(--sea);cursor:pointer;margin-top:6px}
+.card input{width:18px;height:18px;accent-color:var(--sea)}
+.card.done{opacity:.6}
+.addl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.addl input{font:inherit;font-size:16px;flex:1 1 12em;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+.addl .btn{color:var(--sea)}
+footer{padding-block:24px 40px;font-size:14px;color:var(--mute)}
+footer p{margin:0 0 8px}
+footer .btn{color:var(--coral);font-size:14px;min-height:40px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);padding-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+@media(max-width:900px){.packs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.day{grid-template-columns:minmax(0,1fr);gap:14px}.dhead{position:static}.two{grid-template-columns:minmax(0,1fr)}.dt,.dh{display:none}.dd{font-size:18px}.dd small{display:block;margin:0}.dcard{padding:10px 8px}.strip{gap:6px}.f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:480px){.packs{grid-template-columns:minmax(0,1fr)}.it{grid-template-columns:3.8em 12px minmax(0,1fr);row-gap:6px}.ctl{grid-column:3}.tt{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>沖繩行</h1>
+<p class="sub">12/4（五）– 12/8（二）· 5 天 4 夜 · 那霸 → 名護 → 那霸</p>
+<div class="flights"><span>去程 星宇 JX870 <b>11:40 桃園一航 → 14:15 那霸</b></span><span>回程 星宇 JX871 <b>15:25 那霸 → 16:10 桃園一航</b></span></div>
+<div class="tools">
+<button class="btn" id="editBtn" type="button" aria-pressed="false">編輯行程</button>
+<button class="btn" id="undoBtn" type="button" disabled>復原上一步</button>
+<span class="status" id="status" role="status">載入中…</span>
+</div>
+</div></header>
+
+<nav class="band" aria-label="每日行程"><div class="wrap"><div class="strip" id="strip"></div><div class="scale"><span>16°C</span><span>每天的最低到最高氣溫</span><span>30°C</span></div>
+<div class="legend"><span class="k-spot"><i></i>景點</span><span class="k-food"><i></i>美食</span><span class="k-shop"><i></i>購物</span><span class="k-stay"><i></i>住宿</span><span class="k-move"><i></i>交通</span><span>有底線的名稱可以點開 Google 地圖</span></div></div></nav>
+
+<main class="band"><div class="wrap" id="days"></div></main>
+
+<section class="band"><div class="wrap sec" id="notes">
+<h2>注意事項</h2>
+<p class="lead">做完的可以打勾，打勾的項目會跟著行程一起存起來。</p>
+<div class="two"><div><h3>行程前<span class="count" id="c-before"></span></h3><div id="l-before"></div></div><div><h3>行程中<span class="count" id="c-during"></span></h3><div id="l-during"></div></div></div>
+</div></section>
+
+<section class="band"><div class="wrap sec" id="pack">
+<h2>必帶物品<span class="count" id="c-pack"></span></h2>
+<p class="lead">白天預報 26–27°C，比一般的 12 月暖；晚上海邊風大，帶件薄外套。</p>
+<div id="l-pack"></div>
+</div></section>
+
+<section class="band"><div class="wrap sec" id="buy">
+<h2>必買伴手禮<span class="count" id="c-buy"></span></h2>
+<p class="lead">買到的打勾。肉製品不能帶回台灣，挑零食時看一下成分。</p>
+<div id="l-buy"></div>
+</div></section>
+
+<section class="band"><div class="wrap sec" id="eat">
+<h2>必吃美食<span class="count" id="c-eat"></span></h2>
+<p class="lead">行程裡已經有阿古豬火鍋、豬肉蛋飯糰、Blue Seal，下面是其他值得一吃的。</p>
+<div id="l-eat"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p>氣溫：Yahoo!天氣「沖繩本島中南部」週間預報（12/2 20:00 發布）。12/5、12/6 在名護，北部通常差不多，出發前可以再看 <a href="https://tenki.jp/forecast/10/50/9110/47201/10days.html">那霸</a>、<a href="https://tenki.jp/forecast/10/50/9120/47209/10days.html">名護</a> 的最新預報。氣溫可以在「編輯這天」裡更新。</p>
+<p>營業時間和價格會變動，去之前用地圖連結再確認一次。</p>
+<p><button class="btn" id="resetBtn" type="button">還原成原始行程</button></p>
+</div></footer>
+
+<script type="application/json" id="orig">{"v":1,"updated":0,"days":[{"date":"12/4","dow":"五","title":"那霸市","wx":"晴時多雲","lo":21,"hi":26,"rain":10,"hotel":{"n":"Mercure Okinawa Naha","q":"Mercure Okinawa Naha","s":"Mercure"},"items":[{"t":"11:40","k":"move","n":"星宇 JX870 桃園一航 → 那霸機場（14:15 抵達）","q":"Naha Airport","note":"入境加領行李約 45–60 分鐘","id":"d0i0"},{"t":"15:30","k":"stay","n":"Mercure Okinawa Naha 放行李","q":"Mercure Okinawa Naha","note":"搭單軌電車到壺川站，走路 1 分鐘（車程 10 分鐘）","id":"d0i1"},{"t":"下午","k":"spot","n":"第一牧志公設市場","q":"第一牧志公設市場","note":"牧志站走路 8–10 分鐘。附近很多餐廳可以邊逛邊決定；接近晚餐時段，吃點小東西就好","id":"d0i2"},{"t":"小吃","k":"food","n":"Pork Tamago Onigiri 牧志市場店（沖繩飯糰）","q":"Pork Tamago Onigiri Makishi Market","note":"","id":"d0i3"},{"t":"小吃","k":"food","n":"Sakanagaku Fish Sushi 公設市場本店（壽司）","q":"Sakanagaku Fish Sushi Public Market Head Office","note":"","id":"d0i4"},{"t":"傍晚","k":"shop","n":"國際通逛逛","q":"Kokusai Dori Naha","note":"","id":"d0i5"},{"t":"晚餐","k":"food","n":"阿古豬火鍋 Asatoya（牧志站）","q":"Asatoya Makishi Naha","note":"週五晚上，建議先訂位","id":"d0i6"},{"t":"晚上","k":"shop","n":"唐吉訶德 DONKI → 回飯店","q":"Don Quijote Kokusai Dori","note":"國際通店 24 小時營業","id":"d0i7"}],"id":"d0"},{"date":"12/5","dow":"六","title":"古宇利島＋美麗海水族館","wx":"晴時多雲","lo":21,"hi":27,"rain":10,"hotel":{"n":"Little Island Okinawa Nago","q":"Little Island Okinawa Nago","s":"Little Island"},"items":[{"t":"09:45","k":"move","n":"iRENTACAR 取車","q":"沖縄銀行 本店","note":"集合點：縣廳前對面的沖繩銀行前巴士站（以 iRENTACAR 的預約說明為準）","id":"d1i0"},{"t":"","k":"move","n":"開車到古宇利島（約 1 小時 45 分）","q":"","note":"走沖繩自動車道，那霸 IC 上、許田 IC 下","id":"d1i1"},{"t":"午餐","k":"food","n":"Shirasa 食堂（海膽海鮮蓋飯）","q":"しらさ食堂 古宇利島","note":"週六人多，早點到","id":"d1i2"},{"t":"","k":"spot","n":"古宇利大橋拍照","q":"Kouri Bridge","note":"","id":"d1i3"},{"t":"","k":"spot","n":"Tinu 海灘看心型岩","q":"Tinu Beach Kouri","note":"","id":"d1i4"},{"t":"","k":"spot","n":"古宇利海灘散步","q":"Kouri Beach","note":"","id":"d1i5"},{"t":"下午","k":"spot","n":"美麗海水族館（車程 30 分鐘）","q":"Okinawa Churaumi Aquarium","note":"冬季 8:30–18:30；黑潮之海鯨鯊餵食 15:00、17:00；海豚表演免費（時間以官網為準）；16:00 以後入館，門票有優惠","id":"d1i6"},{"t":"17:40","k":"spot","n":"翡翠海灘看夕陽","q":"Emerald Beach Okinawa","note":"就在水族館園區旁，12 月日落約 17:40","id":"d1i7"},{"t":"","k":"spot","n":"或去備瀨福木林道","q":"Bise Fukugi Tree Road","note":"","id":"d1i8"},{"t":"晚上","k":"stay","n":"入住 Little Island Okinawa Nago","q":"Little Island Okinawa Nago","note":"","id":"d1i9"},{"t":"晚餐","k":"food","n":"Yakiniku Kochan（燒肉）","q":"Yakiniku Kochan Nago","note":"週六晚上建議先訂位；開車的人不能喝酒","id":"d1i10"},{"t":"","k":"shop","n":"MaxValu 名護店（燒肉店對面的超市）","q":"MaxValu Nago","note":"","id":"d1i11"}],"id":"d1"},{"date":"12/6","dow":"日","title":"恐龍樂園＋波上宮","wx":"多雲時晴","lo":22,"hi":27,"rain":10,"hotel":{"n":"Naha West Inn","q":"Naha West Inn","s":"Naha West Inn"},"items":[{"t":"上午","k":"spot","n":"DINO 恐龍公園 山原亞熱帶之森（車程 5 分鐘）","q":"DINO Dinosaur PARK Yanbaru Subtropical Forest","note":"","id":"d2i0"},{"t":"午餐","k":"food","n":"Crab Ramen & Pork Soki Noodle 3.0 Nago（法式拉麵）","q":"Crab Ramen & Pork Soki Noodle 3.0 Nago","note":"","id":"d2i1"},{"t":"","k":"food","n":"或 Yoshiko（道地沖繩料理）","q":"Yoshiko Nago","note":"","id":"d2i2"},{"t":"","k":"move","n":"開回那霸（約 1 小時 15 分–1 小時 30 分）","q":"","note":"","id":"d2i3"},{"t":"","k":"shop","n":"順路停「道の駅 許田」買伴手禮","q":"道の駅 許田","note":"就在許田 IC 旁","id":"d2i4"},{"t":"下午","k":"stay","n":"入住 Naha West Inn","q":"Naha West Inn","note":"","id":"d2i5"},{"t":"17:00 前","k":"spot","n":"波上宮","q":"Naminoue Shrine","note":"車程 3 分鐘、走路 13 分鐘。御守販賣 09:00–17:00，想買要在 17:00 前到；旁邊的波之上海灘可以看夕陽","id":"d2i6"},{"t":"晚餐","k":"food","n":"本格カレー Kenken Spice（咖哩）","q":"Kenken Spice Naha","note":"","id":"d2i7"},{"t":"","k":"food","n":"或 Hiroshima Okonomiyaki Naoya（廣島燒）","q":"Hiroshima Okonomiyaki Naoya Naha","note":"","id":"d2i8"}],"id":"d2"},{"date":"12/7","dow":"一","title":"美國村＋AEON MALL","wx":"晴時多雲","lo":22,"hi":27,"rain":10,"hotel":{"n":"Naha West Inn（續住）","q":"Naha West Inn","s":"Naha West Inn"},"items":[{"t":"早餐","k":"food","n":"いつでも朝ごはん 那覇ウエストイン店","q":"いつでも朝ごはん 那覇ウエストイン店","note":"就在住宿隔壁","id":"d3i0"},{"t":"","k":"spot","n":"美國村（車程 30 分鐘）","q":"Mihama American Village","note":"","id":"d3i1"},{"t":"","k":"food","n":"Seaside Cafe Hanon（鬆餅）","q":"Seaside Cafe Hanon","note":"","id":"d3i2"},{"t":"","k":"food","n":"Blue Seal（冰淇淋）","q":"Blue Seal American Village","note":"","id":"d3i3"},{"t":"","k":"food","n":"Guts Fried Chicken（漢堡和蝦蝦飯）","q":"Guts Fried Chicken Chatan","note":"","id":"d3i4"},{"t":"17:40","k":"spot","n":"北谷公園日落海灘","q":"Sunset Beach Chatan","note":"12 月日落約 17:40","id":"d3i5"},{"t":"晚上","k":"shop","n":"AEON MALL 沖繩來客夢（車程 10 分鐘）","q":"AEON MALL Okinawa Rycom","note":"營業到 22:00，看完夕陽再過去也來得及","id":"d3i6"},{"t":"","k":"shop","n":"寶可夢中心（時間太趕可以不去）","q":"Pokemon Center Okinawa","note":"","id":"d3i7"},{"t":"","k":"shop","n":"國際通（看時間去）","q":"Kokusai Dori Naha","note":"","id":"d3i8"}],"id":"d3"},{"date":"12/8","dow":"二","title":"回台北","wx":"晴時多雲","lo":22,"hi":27,"rain":10,"hotel":{"n":"","q":"","s":""},"items":[{"t":"09:30","k":"stay","n":"Naha West Inn 退房","q":"Naha West Inn","note":"","id":"d4i0"},{"t":"10:00","k":"shop","n":"沖繩 ASHIBINAA Outlet（車程 15 分鐘）","q":"Okinawa Outlet Mall Ashibinaa","note":"10:00 開門，免費停車","id":"d4i1"},{"t":"12:00","k":"move","n":"還車","q":"","note":"還車前先加滿油、保留收據；還車後搭接駁到機場約 10–15 分鐘","id":"d4i2"},{"t":"13:00","k":"move","n":"到那霸機場","q":"Naha Airport","note":"有買免稅品的話，托運行李前先到海關櫃台確認（2026/11 起的退稅新制）","id":"d4i3"},{"t":"15:25","k":"move","n":"星宇 JX871 那霸 → 桃園一航（16:10 抵達）","q":"","note":"","id":"d4i4"}],"id":"d4"}],"lists":{"before":[{"text":"申請駕照日文譯本（監理站），連同台灣駕照正本、護照一起帶","note":"","q":"","g":"","done":false,"id":"be0"},{"text":"填好 Visit Japan Web，存好入境和海關 QR code","note":"","q":"","g":"","done":false,"id":"be1"},{"text":"確認 iRENTACAR 預約：12/5 09:45 取車地點、保險、ETC、還車地點","note":"","q":"","g":"","done":false,"id":"be2"},{"text":"訂位：12/4 晚餐 Asatoya（週五）、12/5 晚餐 Yakiniku Kochan（週六）","note":"","q":"","g":"","done":false,"id":"be3"},{"text":"星宇線上報到、確認行李額度","note":"","q":"","g":"","done":false,"id":"be4"},{"text":"準備網路：eSIM 或漫遊","note":"","q":"","g":"","done":false,"id":"be5"},{"text":"換一些日圓現金：市場、小店、投幣停車場常常只收現金","note":"","q":"","g":"","done":false,"id":"be6"},{"text":"美麗海水族館門票可以先在網路買","note":"","q":"","g":"","done":false,"id":"be7"},{"text":"保旅平險、不便險","note":"","q":"","g":"","done":false,"id":"be8"},{"text":"下載 Google 離線地圖（那霸、名護）","note":"","q":"","g":"","done":false,"id":"be9"}],"during":[{"text":"日本靠左行駛、右駕；方向燈撥桿在右邊，跟台灣相反","note":"","q":"","g":"","done":false,"id":"du0"},{"text":"車上導航輸入電話號碼或 MAPCODE 最方便","note":"","q":"","g":"","done":false,"id":"du1"},{"text":"酒駕零容忍，同車乘客也會被罰","note":"","q":"","g":"","done":false,"id":"du2"},{"text":"58 號、330 號在 7:30–9:00、17:30–19:00 尖峰時段會塞車","note":"","q":"","g":"","done":false,"id":"du3"},{"text":"那霸市區多是投幣式停車場，記得帶零錢","note":"","q":"","g":"","done":false,"id":"du4"},{"text":"退稅新制（2026/11 起）：店家先收含稅價，回國當天在機場海關確認後才退稅，免稅品先別托運","note":"","q":"","g":"","done":false,"id":"du5"},{"text":"肉製品不能帶回台灣（肉乾、肉鬆、豬肉罐頭、含肉泡麵），首次違規最高罰 20 萬","note":"","q":"","g":"","done":false,"id":"du6"},{"text":"12 月紫外線還是很強，海邊記得防曬","note":"","q":"","g":"","done":false,"id":"du7"},{"text":"緊急電話：警察 110、救護車和消防 119；台北駐日經濟文化代表處那霸分處 098-862-7008","note":"","q":"","g":"","done":false,"id":"du8"}],"pack":[{"text":"護照","note":"","q":"","g":"證件與錢","done":false,"id":"pa0"},{"text":"台灣駕照正本＋日文譯本","note":"","q":"","g":"證件與錢","done":false,"id":"pa1"},{"text":"信用卡（帶兩張以上）","note":"","q":"","g":"證件與錢","done":false,"id":"pa2"},{"text":"日圓現金＋零錢包","note":"","q":"","g":"證件與錢","done":false,"id":"pa3"},{"text":"機票、訂房、租車確認信（截圖存手機）","note":"","q":"","g":"證件與錢","done":false,"id":"pa4"},{"text":"手機＋充電線","note":"","q":"","g":"電子產品","done":false,"id":"pa5"},{"text":"行動電源（只能隨身，不能托運）","note":"","q":"","g":"電子產品","done":false,"id":"pa6"},{"text":"車用 USB 線、手機架（導航用）","note":"","q":"","g":"電子產品","done":false,"id":"pa7"},{"text":"eSIM 或網卡","note":"","q":"","g":"電子產品","done":false,"id":"pa8"},{"text":"短袖（白天 26–27°C）","note":"","q":"","g":"衣物","done":false,"id":"pa9"},{"text":"薄外套（晚上海邊風大，室內冷氣強）","note":"","q":"","g":"衣物","done":false,"id":"pa10"},{"text":"好走的鞋","note":"","q":"","g":"衣物","done":false,"id":"pa11"},{"text":"涼鞋或拖鞋（海灘用）","note":"","q":"","g":"衣物","done":false,"id":"pa12"},{"text":"防曬乳","note":"","q":"","g":"其他","done":false,"id":"pa13"},{"text":"太陽眼鏡、帽子","note":"","q":"","g":"其他","done":false,"id":"pa14"},{"text":"折疊傘","note":"","q":"","g":"其他","done":false,"id":"pa15"},{"text":"常備藥（暈車藥、腸胃藥）","note":"","q":"","g":"其他","done":false,"id":"pa16"},{"text":"環保購物袋（日本塑膠袋要收費）","note":"","q":"","g":"其他","done":false,"id":"pa17"},{"text":"濕紙巾","note":"","q":"","g":"其他","done":false,"id":"pa18"}],"buy":[{"text":"紅芋塔（御菓子御殿）","note":"沖繩最經典的伴手禮，紫薯餡、塔皮酥","q":"御菓子御殿 国際通り松尾店","g":"","done":false,"id":"bu0"},{"text":"雪鹽金楚糕","note":"鹹甜酥餅，雪鹽口味最受歡迎；機場、唐吉訶德都買得到","q":"","g":"","done":false,"id":"bu1"},{"text":"宮古島雪鹽","note":"粉末狀的海鹽，國際通的「鹽屋」可以試吃各種口味","q":"塩屋 国際通り店","g":"","done":false,"id":"bu2"},{"text":"沖繩黑糖","note":"離島產的黑糖，有原味，也有包花生、加薑汁的","q":"","g":"","done":false,"id":"bu3"},{"text":"沖繩限定零食","note":"紅芋、鹽金楚糕口味的 KitKat 和洋芋片，唐吉訶德最齊","q":"Don Quijote Kokusai Dori","g":"","done":false,"id":"bu4"},{"text":"琉球玻璃","note":"手工氣泡玻璃杯，國際通有很多店","q":"","g":"","done":false,"id":"bu5"},{"text":"泡盛、Orion 啤酒","note":"沖繩在地酒；入境台灣的酒類免稅額是 1 公升","q":"","g":"","done":false,"id":"bu6"},{"text":"海葡萄（常溫包裝）","note":"新鮮的不耐放，機場買得到常溫保存的版本","q":"","g":"","done":false,"id":"bu7"},{"text":"島辣椒（コーレーグース）","note":"泡盛浸辣椒，加在沖繩麵裡很對味","q":"","g":"","done":false,"id":"bu8"}],"eat":[{"text":"沖繩麵、Soki 麵","note":"豬骨柴魚湯頭配粗麵，Soki 是燉到軟爛的排骨","q":"沖縄そば","g":"","done":false,"id":"ea0"},{"text":"塔可飯","note":"美國村就有 Taco rice cafe きじむなぁ","q":"タコライスcafe きじむなぁ アメリカンビレッジ店","g":"","done":false,"id":"ea1"},{"text":"A&W 麥根沙士＋捲捲薯條","note":"美國村旁的 A&W 美浜店，Root Beer 可以續杯","q":"A&W 美浜店","g":"","done":false,"id":"ea2"},{"text":"苦瓜炒（ゴーヤーチャンプルー）","note":"沖繩家常菜代表，居酒屋、食堂都有","q":"沖縄料理","g":"","done":false,"id":"ea3"},{"text":"拉夫特（滷三層肉）","note":"泡盛和黑糖慢燉的豬五花","q":"沖縄料理","g":"","done":false,"id":"ea4"},{"text":"海葡萄、花生豆腐","note":"居酒屋必點的兩樣小菜","q":"沖縄料理","g":"","done":false,"id":"ea5"},{"text":"沖繩牛排","note":"老牌 Jack's Steak House 就在 Naha West Inn 附近","q":"Jack's Steak House Naha","g":"","done":false,"id":"ea6"},{"text":"開口笑（サーターアンダギー）","note":"沖繩炸甜甜圈，市場和國際通都有","q":"","g":"","done":false,"id":"ea7"},{"text":"沖繩剉冰（ぜんざい）","note":"剉冰底下是甜的金時豆，跟台灣的不一樣","q":"","g":"","done":false,"id":"ea8"},{"text":"Orion 生啤酒","note":"不開車的人一定要喝一杯","q":"","g":"","done":false,"id":"ea9"}]}}</script>
+<script>
+{
+const ORIG=JSON.parse(document.getElementById('orig').textContent);
+const LS='okinawa-trip-1204';
+const KIND={spot:'景點',food:'美食',shop:'購物',stay:'住宿',move:'交通'};
+const LISTS={before:{label:'',q:false},during:{label:'',q:false},pack:{q:false},buy:{q:true,card:'已買'},eat:{q:true,card:'已吃'}};
+const PIN='<svg class="pin" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+const BED='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 6h2v7h6V8h7a3 3 0 0 1 3 3v8h-2v-3H5v3H3V6zm5 1.5A2.5 2.5 0 1 1 8 12.5a2.5 2.5 0 0 1 0-5z"/></svg>';
+let state=JSON.parse(JSON.stringify(ORIG));
+let editing=false,open=null,mode='init',art=null,timer=null,retried=false,undo=[],st='init',savedAt=null,dirtyInit=false,resetArm=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gmap=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const uid=()=>'x'+Math.random().toString(36).slice(2,9);
+const name=(n,q,cls='nm')=>q?`<a class="${cls}" href="${esc(gmap(q))}" target="_blank" rel="noopener">${esc(n)}${PIN}</a>`:`<span class="${cls}">${esc(n)}</span>`;
+const num=v=>{const n=parseFloat(v);return Number.isFinite(n)?n:''};
+
+function strip(){
+  const lo=16,hi=30,p=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+  $('strip').innerHTML=state.days.map((d,i)=>{
+    const a=num(d.lo),b=num(d.hi),bar=(a!==''&&b!=='')?`<i style="left:${p(a)}%;width:${Math.max(2,p(b)-p(a))}%"></i>`:'';
+    return `<a class="dcard" href="#${esc(d.id)}"><span class="dd">${esc(d.date)}<small>週${esc(d.dow)}</small></span><span class="dt">${esc(d.title)}</span><span class="tbar">${bar}</span><span class="tt">${a!==''?esc(a)+'–':''}${b!==''?esc(b)+'°':''}</span><span class="dh">${d.hotel&&d.hotel.s?BED+esc(d.hotel.s):'回家'}</span></a>`}).join('');
+}
+function itemForm(di,ii,x){
+  const opts=Object.entries(KIND).map(([k,v])=>`<option value="${k}"${x.k===k?' selected':''}>${v}</option>`).join('');
+  return `<li><form class="f" data-form="item" data-d="${di}" data-i="${ii}">
+<label>時間<input name="t" value="${esc(x.t)}" placeholder="例如 14:00"></label>
+<label>類型<select name="k">${opts}</select></label>
+<label class="w">名稱<input name="n" value="${esc(x.n)}" required></label>
+<label class="w">Google 地圖搜尋字<input name="q" value="${esc(x.q)}" placeholder="留空就不加地圖連結"></label>
+<label class="w">備註<textarea name="note">${esc(x.note)}</textarea></label>
+<div class="fb"><button class="btn save" type="submit">儲存</button><button class="btn" type="button" data-act="cancel">取消</button>${ii==='new'?'':`<button class="btn del" type="button" data-act="del" data-d="${di}" data-i="${ii}">刪除這項</button>`}</div></form></li>`;
+}
+function dayForm(di,d){
+  const h=d.hotel||{};
+  return `<form class="f" data-form="day" data-d="${di}">
+<label class="w">這天的主題<input name="title" value="${esc(d.title)}" required></label>
+<label>最低溫<input name="lo" inputmode="decimal" value="${esc(d.lo)}"></label>
+<label>最高溫<input name="hi" inputmode="decimal" value="${esc(d.hi)}"></label>
+<label>降雨機率 %<input name="rain" inputmode="numeric" value="${esc(d.rain)}"></label>
+<label class="w">天氣<input name="wx" value="${esc(d.wx)}"></label>
+<label class="w">今晚住宿<input name="hn" value="${esc(h.n)}" placeholder="沒有就留空"></label>
+<label class="w">住宿的地圖搜尋字<input name="hq" value="${esc(h.q)}"></label>
+<label class="w">住宿簡稱（上方日期卡用）<input name="hs" value="${esc(h.s)}"></label>
+<div class="fb"><button class="btn save" type="submit">儲存</button><button class="btn" type="button" data-act="cancel">取消</button></div></form>`;
+}
+function days(){
+  $('days').innerHTML=state.days.map((d,di)=>{
+    const n=d.items.length;
+    const rows=d.items.map((x,ii)=>{
+      if(open&&open.d===di&&open.i===ii) return itemForm(di,ii,x);
+      const ctl=editing?`<div class="ctl"><button class="mini" data-act="up" data-d="${di}" data-i="${ii}" aria-label="往上移"${ii===0?' disabled':''}>↑</button><button class="mini" data-act="down" data-d="${di}" data-i="${ii}" aria-label="往下移"${ii===n-1?' disabled':''}>↓</button><button class="mini" data-act="edit" data-d="${di}" data-i="${ii}">編輯</button></div>`:'';
+      return `<li class="it k-${esc(x.k)}"><span class="t">${esc(x.t)}</span><span class="dot" title="${esc(KIND[x.k]||'')}"></span><div>${name(x.n,x.q)}${x.note?`<p class="nt">${esc(x.note)}</p>`:''}</div>${ctl}</li>`;
+    }).join('');
+    const adding=open&&open.d===di&&open.i==='new'?itemForm(di,'new',{t:'',k:'spot',n:'',q:'',note:''}):'';
+    const h=d.hotel||{};
+    const hotel=h.n?`<p class="hotel">${BED}<span><span>今晚住</span>${name(h.n,h.q,'nm')}</span></p>`:'';
+    const head=open&&open.d===di&&open.i==='day'?dayForm(di,d):`<div class="ddate">${esc(d.date)}<small>週${esc(d.dow)}</small></div><h2>${esc(d.title)}</h2><p class="wx">${esc(d.wx)} · <b>${esc(d.lo)}–${esc(d.hi)}°C</b>${d.rain!==''&&d.rain!=null?` · 降雨 ${esc(d.rain)}%`:''}</p>${hotel}${editing?`<p><button class="mini" data-act="eday" data-d="${di}">編輯這天</button></p>`:''}`;
+    return `<section class="day" id="${esc(d.id)}"><div class="dhead">${head}</div><div><ol class="items">${rows}${adding}</ol>${editing&&!adding?`<button class="add" data-act="add" data-d="${di}">＋ 新增行程</button>`:''}</div></section>`;
+  }).join('');
+}
+function list(key){
+  const L=state.lists[key]||[],cfg=LISTS[key];
+  const done=L.filter(x=>x.done).length;
+  $('c-'+key).textContent=L.length?`${done}/${L.length}`:'';
+  const delBtn=x=>editing?`<button class="mini del" data-act="ldel" data-l="${key}" data-id="${esc(x.id)}" aria-label="刪除 ${esc(x.text)}">✕</button>`:'';
+  let html;
+  if(cfg.card){
+    html=`<div class="cards">${L.map(x=>`<div class="card${x.done?' done':''}">${name(x.text,x.q)}${x.note?`<p>${esc(x.note)}</p>`:'<p></p>'}<div style="display:flex;justify-content:space-between;align-items:center"><label><input type="checkbox" data-l="${key}" data-id="${esc(x.id)}"${x.done?' checked':''}>${cfg.card}</label>${delBtn(x)}</div></div>`).join('')}</div>`;
+  }else{
+    const li=x=>`<li class="${x.done?'done':''}"><label><input type="checkbox" data-l="${key}" data-id="${esc(x.id)}"${x.done?' checked':''}><span>${esc(x.text)}</span></label>${delBtn(x)}</li>`;
+    if(key==='pack'){
+      const groups=[];L.forEach(x=>{const g=x.g||'其他';let G=groups.find(y=>y.g===g);if(!G){G={g,a:[]};groups.push(G)}G.a.push(x)});
+      html=`<div class="packs">${groups.map(G=>`<div class="grp"><h3>${esc(G.g)}</h3><ul class="chk">${G.a.map(li).join('')}</ul></div>`).join('')}</div>`;
+    }else html=`<ul class="chk">${L.map(li).join('')}</ul>`;
+  }
+  if(editing) html+=`<form class="addl" data-form="list" data-l="${key}"><input name="text" placeholder="新增項目" required aria-label="新增項目">${cfg.q?'<input name="q" placeholder="Google 地圖搜尋字（選填）" aria-label="地圖搜尋字">':''}<button class="btn" type="submit">加入</button></form>`;
+  $('l-'+key).innerHTML=html;
+}
+function status(){
+  const t={init:'載入中…',idle:'修改會自動儲存',pending:'儲存中…',saved:`已儲存 ${savedAt?savedAt.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):''}`,conflict:'有人剛更新過，正在載入最新版本',error:'儲存失敗，等一下再改一次試試',local:'修改會存在這台裝置的瀏覽器裡，別人看不到'};
+  $('status').textContent=t[st]||'';
+  $('undoBtn').disabled=!undo.length;
+  $('editBtn').classList.toggle('on',editing);$('editBtn').setAttribute('aria-pressed',editing);$('editBtn').textContent=editing?'完成編輯':'編輯行程';
+}
+function render(){strip();days();Object.keys(LISTS).forEach(list);status()}
+function snap(){undo.push(JSON.stringify(state));if(undo.length>40)undo.shift()}
+function commit(){
+  state.updated=Date.now();
+  try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}
+  if(mode==='cloud'){st='pending';clearTimeout(timer);timer=setTimeout(flush,2000)}
+  else if(mode==='init'){dirtyInit=true}
+  else st='local';
+  render();
+}
+async function flush(){
+  timer=null;if(mode!=='cloud'||!art)return;
+  try{
+    await art.publish({'trip.json':{content:JSON.stringify(state),contentType:'application/json'}});
+    savedAt=new Date();st='saved';retried=false;
+  }catch(e){
+    const c=e&&e.code;
+    if(['not_writer','not_granted','capability_disabled','capability_removed','not_declared','consent_required','read_only_path'].includes(c)){mode='local';st='local'}
+    else if(c==='conflict'){st='conflict'}
+    else if(c==='rate_limited'){st='pending';timer=setTimeout(flush,8000)}
+    else if(!retried){retried=true;st='pending';timer=setTimeout(flush,1500+Math.random()*1500)}
+    else st='error';
+  }
+  status();
+}
+const find=(key,id)=>(state.lists[key]||[]).find(x=>x.id===id);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,di=+b.dataset.d,ii=+b.dataset.i;
+  if(a==='edit'){open={d:di,i:ii};render();focusForm()}
+  else if(a==='eday'){open={d:di,i:'day'};render();focusForm()}
+  else if(a==='add'){open={d:di,i:'new'};render();focusForm()}
+  else if(a==='cancel'){open=null;render()}
+  else if(a==='up'||a==='down'){const it=state.days[di].items,j=a==='up'?ii-1:ii+1;if(j<0||j>=it.length)return;snap();[it[ii],it[j]]=[it[j],it[ii]];commit()}
+  else if(a==='del'){snap();state.days[di].items.splice(ii,1);open=null;commit()}
+  else if(a==='ldel'){const L=state.lists[b.dataset.l];const k=L.findIndex(x=>x.id===b.dataset.id);if(k<0)return;snap();L.splice(k,1);commit()}
+});
+function focusForm(){const f=document.querySelector('form.f input');if(f)f.focus()}
+document.addEventListener('change',e=>{
+  const c=e.target;if(c.type!=='checkbox'||!c.dataset.l)return;
+  const x=find(c.dataset.l,c.dataset.id);if(!x)return;snap();x.done=c.checked;commit();
+});
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();
+  const v=Object.fromEntries(new FormData(f).entries());
+  if(f.dataset.form==='item'){
+    const di=+f.dataset.d,ii=f.dataset.i,rec={t:v.t.trim(),k:v.k,n:v.n.trim(),q:v.q.trim(),note:v.note.trim()};
+    if(!rec.n)return;snap();
+    if(ii==='new')state.days[di].items.push({id:uid(),...rec});else Object.assign(state.days[di].items[+ii],rec);
+    open=null;commit();
+  }else if(f.dataset.form==='day'){
+    const d=state.days[+f.dataset.d];snap();
+    Object.assign(d,{title:v.title.trim(),wx:v.wx.trim(),lo:num(v.lo),hi:num(v.hi),rain:num(v.rain),hotel:{n:v.hn.trim(),q:v.hq.trim(),s:v.hs.trim()}});
+    open=null;commit();
+  }else if(f.dataset.form==='list'){
+    const t=(v.text||'').trim();if(!t)return;snap();
+    state.lists[f.dataset.l].push({id:uid(),text:t,note:'',q:(v.q||'').trim(),g:'其他',done:false});
+    commit();const n=document.querySelector(`form[data-l="${f.dataset.l}"] input`);if(n)n.focus();
+  }
+});
+$('editBtn').addEventListener('click',()=>{editing=!editing;open=null;render()});
+$('undoBtn').addEventListener('click',()=>{if(!undo.length)return;state=JSON.parse(undo.pop());open=null;commit()});
+$('resetBtn').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  if(Date.now()-resetArm>4000){resetArm=Date.now();b.textContent='確定要還原嗎？再按一次';setTimeout(()=>{if(Date.now()-resetArm>=4000)b.textContent='還原成原始行程'},4100);return}
+  resetArm=0;b.textContent='還原成原始行程';snap();state=JSON.parse(JSON.stringify(ORIG));open=null;commit();
+});
+render();
+(async()=>{
+  try{const r=await fetch('trip.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.days)&&!dirtyInit){state=j;render()}}}catch(e){}
+  let a=null;try{a=window.claude&&window.claude.use?await window.claude.use('artifact'):null}catch(e){a=null}
+  if(a){art=a;mode='cloud';st='idle';if(dirtyInit){st='pending';timer=setTimeout(flush,800)}}
+  else{mode='local';st='local';try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&Array.isArray(s.days)&&(s.updated||0)>(state.updated||0))state=s}catch(e){}}
+  render();
+})();
+}
+</script>
+</body>
+</html>
